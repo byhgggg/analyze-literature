@@ -61,8 +61,9 @@ jobs:
           assert archive.is_file(), archive
           assert manifest.is_file(), manifest
           assert sorted(p.name for p in Path('dist').iterdir()) == [
-              'SHA256SUMS', archive.name
+              'LICENSE', 'SHA256SUMS', archive.name
           ]
+          assert Path('dist/LICENSE').read_bytes() == Path('LICENSE').read_bytes()
           digest = hashlib.sha256(archive.read_bytes()).hexdigest()
           assert manifest.read_bytes() == f'{digest}  {archive.name}\n'.encode('ascii')
           skill = Path('skills/analyze-literature')
@@ -86,4 +87,5 @@ jobs:
           path: |
             dist/*.zip
             dist/SHA256SUMS
+            dist/LICENSE
           if-no-files-found: error

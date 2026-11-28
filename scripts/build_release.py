@@ -61,12 +61,15 @@ def build(output):
         checksum = f"{digest}  {target.name}\n"
         sums = temp / "SHA256SUMS"
         sums.write_text(checksum, encoding="ascii", newline="\n")
+        notice = temp / "LICENSE"
+        notice.write_bytes((ROOT / "LICENSE").read_bytes())
         if target.exists():
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError(f"Different archive already exists for v{version}: {target}")
         else:
             stage.replace(target)
         sums.replace(output / sums.name)
+        notice.replace(output / notice.name)
     return checksum.rstrip()
 
 

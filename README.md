@@ -65,6 +65,10 @@ python -m unittest discover -s tests/unit
 python scripts/build_release.py
 ```
 
-The build command writes the installable ZIP and `SHA256SUMS` to `dist/` by default. Use `python scripts/build_release.py --output-dir DIR` to choose another destination. The source checkout also contains tests and release tooling.
+The build command writes the installable ZIP, `SHA256SUMS` and `LICENSE` to `dist/` by default. Use `python scripts/build_release.py --output-dir DIR` to choose another destination. [Changelog](CHANGELOG.md)
 
-Version: **0.1.0** (initial public candidate). See [CHANGELOG.md](CHANGELOG.md).
+## License
+
+The MIT License covers the project's original skill instructions, code, documentation, artwork and tests, including the materials published in v0.1.0. When redistributing the skill or a substantial portion of it, include the accompanying copyright and permission notice. For a ZIP distribution, keep the companion `LICENSE` file with the archive. [MIT License](LICENSE)
+
+Papers and third-party figures retain their original terms. Separately installed dependencies have their own licenses. PyMuPDF is available under the AGPL or a commercial license. [PyMuPDF licensing](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright)
