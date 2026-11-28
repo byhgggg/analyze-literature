@@ -1,0 +1,16 @@
+/dist/
+/build/
+/inputs/
+/outputs/
+/tests/runs/
+/.env
+/.env.*
+/.venv/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.pdf
+*.zip
+!tests/fixtures/paper-package-v1.zip
+.DS_Store
+Thumbs.db

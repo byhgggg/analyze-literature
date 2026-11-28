@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Preserve the verified bytes of the installable skill across checkouts.
+skills/analyze-literature/** -text
+*.zip binary

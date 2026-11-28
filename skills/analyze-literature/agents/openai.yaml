@@ -1,0 +1,13 @@
+interface:
+  display_name: 分析并整理文献
+  short_description: "精读论文、撰写连续解读，把结论、数值与原文证据整理成可查询的文献包"
+  default_prompt: "请用 $analyze-literature 按论文原文语言制作读本，附上同版全文，让我能从解读里的关键数值查回原页。"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
