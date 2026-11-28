@@ -45,7 +45,7 @@ def authored_parts(article, citations, figures=None):
         if "figure" in part:
             key = part["figure"]
             require(nonempty(key) and key in figures,
-                    f"Reading paragraph {index}: figure must identify an inspected figure with a local asset")
+                    f"Reading paragraph {index}: figure must identify an inspected figure or table with a local asset")
             alt, asset = figures[key]
             illustration = f"![{link_label(alt)}]({asset})"
         # An explicitly empty reference list keeps a framing question or coverage statement uncited.
@@ -178,7 +178,7 @@ def paper_reading(data, original, authored=None, translations=None):
     else:
         figures = {n["id"]: (n["text"], quote(n["asset"].replace("\\", "/"), safe="/"))
                    for n in data["nodes"]
-                   if n["kind"] == "figure" and n.get("view") == "inspected" and nonempty(n.get("asset"))}
+                   if n["kind"] in {"figure", "table"} and n.get("view") == "inspected" and nonempty(n.get("asset"))}
         title, paragraphs = authored_parts(authored, citations, figures)
     original_label = translations.get("Original document") if translations is not None else (
         "原文" if zh else "Original document")

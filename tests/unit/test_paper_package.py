@@ -171,6 +171,23 @@ class PaperPackageTest(unittest.TestCase):
         self.assertIn("author", result.stdout)
         self.assert_ok(self.cli("verify", self.dest))
 
+    def test_author_embeds_an_inspected_table_crop_after_its_paragraph(self):
+        table = next(node for node in self.data["nodes"] if node["id"] == "N4")
+        table.update(kind="table", text="Table of measured pairs.")
+        self.data["evidence"][1].update(kind="table", at="v2, Table 1", note="The two columns list the pairs.")
+        self.record.write_text(json.dumps(self.data), encoding="utf-8")
+        reading = self.base / "reading.json"
+        reading.write_text(json.dumps({"paper": {"key": "trial", "version": "v2"},
+                                      "reading": {"title": "Paired samples", "paragraphs": [
+                                          {"text": "Read the pairs across the columns.",
+                                           "evidence": ["E2"], "figure": "N4"}]}}), encoding="utf-8")
+        self.assert_ok(self.cli("author", self.record, self.dest, "--original", self.original,
+                                "--source", "Study v2", "--reading", reading))
+        markdown = (self.dest / "reading.md").read_text(encoding="utf-8")
+        self.assertIn(f'\n\n![Table of measured pairs.]({quote(self.image)})\n', markdown)
+        self.assertLess(markdown.index("Read the pairs"), markdown.index("![Table of measured pairs.]"))
+        self.assert_ok(self.cli("verify", self.dest))
+
     def test_authored_reading_and_explicit_measurements(self):
         self.data["paper"]["source"] = "https://example.org/study/summary"
         authored = self.base / "reading.json"

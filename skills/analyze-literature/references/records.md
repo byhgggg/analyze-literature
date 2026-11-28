@@ -33,7 +33,7 @@ python "<SKILL_DIR>/scripts/paper_package.py" verify "outputs/paper-v1"
 ]}}
 ```
 
-新归档由整理者写好解读再出包。`paper.key` 与 `paper.version` 必须与工作记录一致，批量处理时可以及时发现选错文稿或读本。兼容的旧输入可直接提供内层 `reading` 对象，整理者需自行核对所属版本。要把已核查的配图放进一段解读，可在该段加 `"figure":"N3"`，填同篇中有本地图件的已查阅图节点，并在段落中引用对应图像证据。迁移未附文稿的历史记录仍可用 `build` 先生成待编草稿。量化 PDF 在命令末尾同时传入 `--measurements 数值摘录.json --page-proofs 原页核查.json`。按[原页核查示例](research-data.md#在原版-pdf-验证位置)把每项数值绑定到一处可复核的来源。定性材料可省略这两个参数。
+新归档由整理者写好解读再出包。`paper.key` 与 `paper.version` 必须与工作记录一致，批量处理时可以及时发现选错文稿或读本。兼容的旧输入可直接提供内层 `reading` 对象，整理者需自行核对所属版本。要在一段解读后展示原图或表格裁件，可在该段加 `"figure":"N3"`，填同篇中带本地 `asset` 且 `view` 为 `inspected` 的图或表节点，并引用相应证据。迁移未附文稿的历史记录仍可用 `build` 先生成待编草稿。量化 PDF 在命令末尾同时传入 `--measurements 数值摘录.json --page-proofs 原页核查.json`。按[原页核查示例](research-data.md#在原版-pdf-验证位置)把每项数值绑定到一处可复核的来源。定性材料可省略这两个参数。
 
 中英文的章节标签内置。其他语种默认采用英文导航，正文保留目标语言；需要翻译界面时使用 `author … --labels labels.json`，标签表采用单篇渲染器的英文键，另提供 `Original document` 的译文。原文为 HTML 或 Markdown 时，优先用可离线阅读、图像已嵌入的单文件版本；同时检查公式、图例和正文在本地可见。
 

@@ -54,7 +54,7 @@ You can supply a PDF, DOI, arXiv version, text, or a fixed list of papers. State
 
 ## What it produces
 
-For a saved single paper package, `reading.md` is the starting point. The package can also contain `index.md`, `original/` for the source document, `analysis/` for findings and evidence, `data/` for structured claims and measurements, and verified figure crops. A collection has its own `reading.md`, `comparisons.md`, `collection.json`, `research/measurements.sqlite`, and complete member packages under `papers/`. The output varies with the available source material and the task.
+For a saved single paper package, `reading.md` is the starting point. An inspected crop of a source table or figure can appear beside the paragraph that explains it. The package can also contain `index.md`, `original/` for the source document, `analysis/` for findings and evidence, and `data/` for structured claims and measurements. A collection has its own `reading.md`, `comparisons.md`, `collection.json`, `research/measurements.sqlite`, and complete member packages under `papers/`. The output varies with the available source material and the task.
 
 The main workflow is in [`SKILL.md`](skills/analyze-literature/SKILL.md). See the [single paper guide](skills/analyze-literature/references/records.md), [collection guide](skills/analyze-literature/references/collection.md), and [research data guide](skills/analyze-literature/references/research-data.md) for working formats and commands.
 
