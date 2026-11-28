@@ -19,7 +19,7 @@ class PackagedCollectionTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         self.archive = self.root / "reading"
         self.archive.mkdir()
         self.manifest = self.archive / "collection.json"

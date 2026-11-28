@@ -29,14 +29,22 @@ class PublicationStageTest(unittest.TestCase):
     def test_windows_stage_and_published_file_inherit_parent_acl(self):
         with tempfile.TemporaryDirectory() as temporary:
             parent = Path(temporary)
+            # Add a recognizable read-only rule to this disposable fixture.
+            # Windows spells the well-known Local Service SID as LS in SDDL.
+            marker_sid = "S-1-5-19"
+            subprocess.run(["icacls", str(parent), "/grant", f"*{marker_sid}:(OI)(CI)(R)"],
+                           capture_output=True, check=True)
             with staging_directory(parent, ".test-") as stage:
                 staged = stage / "index.sqlite"
                 staged.write_bytes(b"example")
                 destination = parent / "published.sqlite"
                 staged.rename(destination)
                 for path in (stage, destination):
-                    result = subprocess.run(["icacls", str(path)], capture_output=True, text=True, check=True)
-                    self.assertIn("(I)", result.stdout)
+                    saved = parent / "permissions.txt"
+                    subprocess.run(["icacls", str(path), "/save", str(saved)],
+                                   capture_output=True, check=True)
+                    descriptor = saved.read_text(encoding="utf-16-le").splitlines()[1]
+                    self.assertRegex(descriptor, r"\(A;[^;]*;FR;;;(?:LS|S-1-5-19)\)")
             self.assertEqual(destination.read_bytes(), b"example")
 
 
