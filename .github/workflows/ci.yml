@@ -74,6 +74,7 @@ jobs:
               and path.suffix != '.pyc'
           }
           with ZipFile(archive) as bundle:
+              expected['analyze-literature/LICENSE'] = Path('LICENSE')
               assert len(bundle.namelist()) == len(set(bundle.namelist()))
               assert set(bundle.namelist()) == set(expected)
               for name, source in expected.items():

@@ -6,19 +6,19 @@ The skill instructions are in Chinese. Chat replies follow your language. Saved 
 
 ## Install
 
-Use the versioned ZIP and its companion `SHA256SUMS`. To build both from a checkout, run `python scripts/build_release.py` and open `dist/`. The commands below install the skill for your Codex user account. For a project installation, use that project's `.agents/skills/` directory as the destination. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+Download the [v0.1.1 ZIP](https://github.com/byhgggg/analyze-literature/releases/download/v0.1.1/analyze-literature-v0.1.1.zip) and extract it into your skill root. The ZIP includes the full MIT license. To verify the download first, place the companion `SHA256SUMS` in the same folder and use the commands below. These commands install for your Codex user account. For a project installation, use the project's `.agents/skills/` directory. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
 On Linux, run these commands in the folder containing the ZIP and checksum. On macOS, substitute `shasum -a 256` for `sha256sum`.
 
 ```bash
 mkdir -p ~/.agents/skills
-sha256sum -c SHA256SUMS && unzip analyze-literature-v0.1.0.zip -d ~/.agents/skills
+sha256sum -c SHA256SUMS && unzip analyze-literature-v0.1.1.zip -d ~/.agents/skills
 ```
 
 In PowerShell, run the following in the same folder.
 
 ```powershell
-$archive = 'analyze-literature-v0.1.0.zip'
+$archive = 'analyze-literature-v0.1.1.zip'
 $expected = (Get-Content -LiteralPath SHA256SUMS).Split(' ')[0]
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
     throw 'Checksum mismatch'
@@ -26,7 +26,7 @@ if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
 Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $HOME '.agents/skills')
 ```
 
-You can also copy `skills/analyze-literature/` from a source checkout into the skill root. After either method, look for `analyze-literature/SKILL.md` directly inside that root.
+For a manual source installation, copy `skills/analyze-literature/` into the skill root and place the repository's `LICENSE` beside its `SKILL.md`.
 
 ## First use
 
@@ -69,6 +69,6 @@ The build command writes the installable ZIP, `SHA256SUMS` and `LICENSE` to `dis
 
 ## License
 
-The MIT License covers the project's original skill instructions, code, documentation, artwork and tests, including the materials published in v0.1.0. When redistributing the skill or a substantial portion of it, include the accompanying copyright and permission notice. For a ZIP distribution, keep the companion `LICENSE` file with the archive. [MIT License](LICENSE)
+The MIT License covers the project's original skill instructions, code, documentation, artwork and tests, including the materials published in v0.1.0. When redistributing the skill or a substantial portion of it, include the accompanying copyright and permission notice. The v0.1.1 ZIP carries this notice inside the skill directory. For v0.1.0, keep its separate `LICENSE` attachment with the ZIP. [MIT License](LICENSE)
 
 Papers and third-party figures retain their original terms. Separately installed dependencies have their own licenses. PyMuPDF is available under the AGPL or a commercial license. [PyMuPDF licensing](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright)

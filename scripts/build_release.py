@@ -45,24 +45,29 @@ def build(output):
     output.mkdir(parents=True, exist_ok=True)
     target = output / f"{SKILL}-v{version}.zip"
     source = (ROOT / "skills" / SKILL).resolve(strict=True)
+    license_text = (ROOT / "LICENSE").read_bytes()
     with staging_directory(output, ".release-") as temp:
         stage = temp / target.name
         with ZipFile(stage, "x") as archive:
-            for name in RUNTIME_FILES:
-                path = source / name
-                if path.resolve(strict=True) != path or not path.is_file():
-                    raise ValueError(f"Expected a regular skill file: {name}")
+            for name in (*RUNTIME_FILES, "LICENSE"):
+                if name == "LICENSE":
+                    contents = license_text
+                else:
+                    path = source / name
+                    if path.resolve(strict=True) != path or not path.is_file():
+                        raise ValueError(f"Expected a regular skill file: {name}")
+                    contents = path.read_bytes()
                 member = ZipInfo(f"{SKILL}/{name}", (1980, 1, 1, 0, 0, 0))
                 member.create_system = 3
                 member.external_attr = 0o100644 << 16
                 # Stored bytes reproduce even when Python builds use different deflaters.
-                archive.writestr(member, path.read_bytes(), compress_type=ZIP_STORED)
+                archive.writestr(member, contents, compress_type=ZIP_STORED)
         digest = hashlib.sha256(stage.read_bytes()).hexdigest()
         checksum = f"{digest}  {target.name}\n"
         sums = temp / "SHA256SUMS"
         sums.write_text(checksum, encoding="ascii", newline="\n")
         notice = temp / "LICENSE"
-        notice.write_bytes((ROOT / "LICENSE").read_bytes())
+        notice.write_bytes(license_text)
         if target.exists():
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError(f"Different archive already exists for v{version}: {target}")
