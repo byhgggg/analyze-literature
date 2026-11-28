@@ -18,8 +18,8 @@
 从文献工作区根目录运行下列命令。若技能安装在别处，将脚本名换成该技能脚本的绝对路径，输入与输出仍指向文献工作区。写作阶段可用下文的 schema 1 工作记录，脚本把它拆成可独立阅读的文件。
 
 ```text
-python skills/analyze-literature/scripts/paper_package.py author "inputs/paper.json" "outputs/paper-v1" --original "inputs/paper-v1.pdf" --source "作者提供的 paper-v1.pdf" --reading "inputs/reading.json"
-python skills/analyze-literature/scripts/paper_package.py verify "outputs/paper-v1"
+python "<SKILL_DIR>/scripts/paper_package.py" author "inputs/paper.json" "outputs/paper-v1" --original "inputs/paper-v1.pdf" --source "作者提供的 paper-v1.pdf" --reading "inputs/reading.json"
+python "<SKILL_DIR>/scripts/paper_package.py" verify "outputs/paper-v1"
 ```
 
 `--source` 填原件的实际取得地址或用户提供的文件名，`paper.version` 填已核实的读本，`paper.access` 和 `paper.coverage` 只描述实际读过的材料。更新时先生成到新目录，核对后合并手写批注。需要一个附件时，将整个包目录压缩到其外部，例如 `python -m zipfile -c "outputs/paper-v1.zip" "outputs/paper-v1"`。解压后从 `reading.md` 开始，单篇的 `index.md` 可查专题页。多篇打包见[集合记录](collection.md)。
@@ -78,17 +78,17 @@ python skills/analyze-literature/scripts/paper_package.py verify "outputs/paper-
 
 ## 兼容已有的单文件笔记
 
-从技能目录运行。检查器只读输入，`--markdown` 按解析后的成品语言将笔记写到标准输出。内置英文和中文标签；其他语言可通过 --labels 传入译好的标签 JSON（键沿用 scripts/paper_record.py 的英文标签，值为译文），或按相同结构直接生成目标语言笔记。旧记录可兼容读取；重新整理时核对并补填 original_language。先校验工作副本，再生成到临时文件，验证成功后才替换该版的自动生成笔记。若手写内容与旧笔记混合，先合并或另存新版。用其他语言或指定格式时，以校验过的记录为依据输出。
+在研究工作目录运行。检查器只读输入，`--markdown` 按解析后的成品语言将笔记写到标准输出。内置英文和中文标签；其他语言可通过 --labels 传入译好的标签 JSON（键沿用 scripts/paper_record.py 的英文标签，值为译文），或按相同结构直接生成目标语言笔记。旧记录可兼容读取；重新整理时核对并补填 original_language。先校验工作副本，再生成到临时文件，验证成功后才替换该版的自动生成笔记。若手写内容与旧笔记混合，先合并或另存新版。用其他语言或指定格式时，以校验过的记录为依据输出。
 
 ```bash
-python3 scripts/paper_record.py /path/to/paper.json
-python3 scripts/paper_record.py /path/to/paper.json --markdown
+python3 "<SKILL_DIR>/scripts/paper_record.py" /path/to/paper.json
+python3 "<SKILL_DIR>/scripts/paper_record.py" /path/to/paper.json --markdown
 ```
 
-在 Windows、macOS 或 Linux 上可用以下命令直接写入 UTF-8 文件，示例从技能目录运行。新文件须与记录同目录，这样图件和来源链接可以随目录搬移。已有笔记会得到明确报错；更新时输出到同目录的新文件，核对手写内容后再合并。
+在 Windows、macOS 或 Linux 上可用以下命令直接写入 UTF-8 文件，示例在研究工作目录运行。新文件须与记录同目录，这样图件和来源链接可以随目录搬移。已有笔记会得到明确报错；更新时输出到同目录的新文件，核对手写内容后再合并。
 
 ```text
-python scripts/paper_record.py "papers/A/paper.json" --markdown "papers/A/note.md"
+python "<SKILL_DIR>/scripts/paper_record.py" "papers/A/paper.json" --markdown "papers/A/note.md"
 ```
 
 ### 可回查的文本摘录

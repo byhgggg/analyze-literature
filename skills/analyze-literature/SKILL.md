@@ -1,17 +1,19 @@
 ---
 name: analyze-literature
-description: Use when a user wants to 分析并整理文献、精读或归档论文、解读图表与方法、检索一个研究问题的证据，或比较多篇研究的结论和数据独立性。适用于 PDF、DOI、arXiv 版本、正文与摘要，含核物理。Use for evidence-grounded paper reading, figure interpretation and literature synthesis.
+description: Read and archive research papers, explain figures and methods, trace measurements to source pages, and compare evidence across studies. Use for PDFs, DOI or arXiv records, abstracts, and literature reviews. 适用于分析并整理文献、精读论文、核查图表与数值、比较多篇研究。
 ---
 
 # 分析并整理文献
 
 先回答研究问题，并给出可回查的原文位置。**聊天回复沿用用户语言；文件默认沿用论文正文的主要语言。** 中文提问、中文界面和中文提示模板均不构成翻译要求。英文论文的解读、证据笔记、图注、比较及面向读者的字段写英文。记录实际正文语种 `paper.original_language`；同语种合集沿用该语种，混合语种的合集导读默认英文，各单篇仍跟随各自原文。用户明确指定语言时，将要求落实到相应文稿与标签，并以 `output_language` 记录。引文保持原文。
 
+工具路径以宿主实际加载的这份 `SKILL.md` 为准。下文及参考指南中的 `<SKILL_DIR>` 表示它所在目录的绝对路径。执行示例时替换这个占位符，保留路径外的引号，并在用户的研究工作目录运行。输入、输出和引用的原件路径相对于该工作目录。
+
 ## 选取材料与交付物
 
 - **询问一张图、一项结果或一组论文。** 直接给出所问的解释或对照，遵守篇幅。固定书单或“仅据摘要”限定了可用证据。
 - **寻找相关研究。** 把问题中的对象、可观测量和条件变成检索词，保留检索边界和反向证据。范围较广或要求可重复时，按[检索和筛选](references/search.md)操作。
-- **精读与归档。** 每个整理包以 `reading.md` 开始，附同版原文，按需另列方法、图表与证据。多篇时另写回答共同问题的合集导读，文末链接各单读及原件。采用用户指定的目录，本项目的新读本放在 `outputs/library/<专题>/`。见[单篇整理包](references/records.md)和[合集布局](references/collection.md)。
+- **精读与归档。** 每个整理包以 `reading.md` 开始，附同版原文，按需另列方法、图表与证据。多篇时另写回答共同问题的合集导读，文末链接各单读及原件。采用用户指定的目录；没有指定时，可在研究工作区使用 `outputs/library/<专题>/`。见[单篇整理包](references/records.md)和[合集布局](references/collection.md)。
 
 从全文新建包时，为**每篇**写一份带读本标识的段落稿，用 `paper_package.py author … --reading …` 装入，再为合集另写一稿。首段交代研究问题和答案。沿作者实际做法讲清记录了什么或从什么前提出发，哪个分析步骤使结果成立，以及哪项误差、校正或假设限制了判断。术语随其在论证中的作用解释。翻译决定信号或本底的反应名称时，按原文确认什么引发反应、什么发生转变、实际探测到哪些产物。相近译名会改变机制时，首次出现附原词或简短反应式。段落的 `evidence` 生成可点的出处。摘要材料只支撑短解读时就写短。[制包命令与文稿格式](references/records.md)
 
@@ -19,7 +21,7 @@ description: Use when a user wants to 分析并整理文献、精读或归档论
 
 打包多篇时先写工作稿，再用 `collection_record.py 合集/collection.json --publish --reading 工作稿.json` 一次生成导读、逐项比较和 `research/` 下的清单、JSONL 和 SQLite。用 `--verify-publication` 验收；要求每篇有数值时加 `--require-measurements`。[制包命令](references/collection.md#从两篇到完整合集)
 
-建库后运行 `python scripts/review_measurements.py 合集/research/measurements.sqlite`，逐篇查看共用出处或由输入推得的关键行。回原表或原句把并列项一一配对，再对照数据库和单篇、合集里的同一句结论。每个结果属于哪个对象、条件或分组？哪一步逐个样本执行，哪一个量要汇总后才能得到？公式给出的派生量只列计算这一点实际用到的输入。将容易错配的一组的行号、原页和核对结果记在工作记录里。操作例见[从交付库核对对象与条件](references/research-data.md#从交付库核对对象与条件)。
+建库后运行 `python "<SKILL_DIR>/scripts/review_measurements.py" 合集/research/measurements.sqlite`，逐篇查看共用出处或由输入推得的关键行。回原表或原句把并列项一一配对，再对照数据库和单篇、合集里的同一句结论。每个结果属于哪个对象、条件或分组？哪一步逐个样本执行，哪一个量要汇总后才能得到？公式给出的派生量只列计算这一点实际用到的输入。将容易错配的一组的行号、原页和核对结果记在工作记录里。操作例见[从交付库核对对象与条件](references/research-data.md#从交付库核对对象与条件)。
 
 **锁定实际读本。** 为每个来源核对题名、版本和实际打开的范围。指定 arXiv vN 时打开并引用带 vN 的页面，确认题名和版本标记。若这一入口失效，可查官方页面标明的当前版本或 PDF 首页的版本戳；确认相符后同时记下实际入口和版本链接。换用其他读本须标明哪条证据出自哪里；指定版本无法取得就标出缺口。只有摘要时，只摘作者明确给出的量、单位和限定；只有题录时先建索引。
 

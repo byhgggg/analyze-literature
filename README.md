@@ -6,37 +6,49 @@ The skill instructions are in Chinese. Chat replies follow your language. Saved 
 
 ## Install
 
-Download the installable ZIP from the [latest release](https://github.com/byhgggg/analyze-literature/releases/latest) and extract it into your skill root. The ZIP includes the full MIT license. To verify the download first, place the companion `SHA256SUMS` in the same folder. The examples below use v0.1.1; substitute the filename for your release. For a project installation, use the project's `.agents/skills/` directory. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+The same Agent Skill works in Codex, Claude Code, Gemini CLI, OpenCode, GitHub Copilot CLI, VS Code Copilot and Cursor. Choose a project install to share it with one repository, or a personal install to make it available across projects.
 
-On Linux, run these commands in the folder containing the ZIP and checksum. On macOS, substitute `shasum -a 256` for `sha256sum`.
+### Install from GitHub
 
-```bash
-mkdir -p ~/.agents/skills
-sha256sum -c SHA256SUMS && unzip analyze-literature-v0.1.1.zip -d ~/.agents/skills
+From your research project, run the following for Claude Code. Replace `claude-code` with `codex`, `gemini-cli`, `opencode`, `github-copilot` (Copilot CLI), or `cursor` as needed. You can name several agents after `--agent`. This command installs the current repository skill, uses Node.js 22.20+ and copies the full folder, including its license. [Skills CLI](https://github.com/vercel-labs/skills)
+
+```sh
+npx --yes skills@1.9.1 add byhgggg/analyze-literature --skill analyze-literature --agent claude-code --copy -y
 ```
 
-In PowerShell, run the following in the same folder.
+### Install from a checkout or ZIP
 
-```powershell
-$archive = 'analyze-literature-v0.1.1.zip'
-$expected = (Get-Content -LiteralPath SHA256SUMS).Split(' ')[0]
-if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
-    throw 'Checksum mismatch'
-}
-Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $HOME '.agents/skills')
+For an offline installation from a source checkout, run the Python installer in the checkout. For example, to install for VS Code Copilot in a research project:
+
+```sh
+python scripts/install_skill.py vscode-copilot --project "/path/to/research-project"
 ```
 
-For a manual source installation, copy `skills/analyze-literature/` into the skill root and place the repository's `LICENSE` beside its `SKILL.md`.
+Use `--user` in place of `--project DIR` for your personal profile. A repeated installation verifies the files. If a previous copy has edits or a different version, the installer reports the conflicting path. Move the previous skill folder aside before installing the new one.
+
+For a [release ZIP](https://github.com/byhgggg/analyze-literature/releases/latest), extract it into the appropriate **skills directory** below. Project paths are relative to the research repository. For example, a Claude Code project should end up with `.claude/skills/analyze-literature/SKILL.md`. The companion `SHA256SUMS` contains the ZIP's SHA-256 checksum.
+
+| Host | Python installer argument | Project skills directory | Personal skills directory | Find it in the host |
+|---|---|---|---|---|
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `codex` | `.agents/skills/` | `~/.agents/skills/` | `/skills` or mention `$analyze-literature` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `claude-code` | `.claude/skills/` | `~/.claude/skills/` | `/analyze-literature` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `gemini-cli` | `.agents/skills/` | `~/.agents/skills/` | Run `gemini skills list` in a trusted project |
+| [OpenCode](https://opencode.ai/docs/skills/) | `opencode` | `.agents/skills/` | `~/.agents/skills/` | `opencode debug skill` |
+| [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `copilot-cli` | `.github/skills/` | `~/.copilot/skills/` | `copilot skill list` |
+| [VS Code Copilot](https://code.visualstudio.com/docs/agent-customization/agent-skills) | `vscode-copilot` | `.github/skills/` | `~/.copilot/skills/` | Type `/analyze-literature` in agent chat |
+| [Cursor](https://cursor.com/docs/skills) | `cursor` | `.agents/skills/` | `~/.agents/skills/` | Find `analyze-literature` in the chat slash menu |
+
+These directories are the destinations used by the Python installer. Hosts with a shared directory can use the same copy. The Skills CLI also uses the shared `.agents/skills/` directory for Copilot CLI project installs. For VS Code Copilot, use the Python installer or ZIP path in the table.
 
 ## First use
 
 To create a paper package, attach a PDF and ask your agent.
 
-> Use $analyze-literature to make a saved single-paper package from the attached PDF. In `reading.md`, explain its main result, supporting method, and most important limitation. Check the key numbers against this version of the paper and link them to the relevant pages, figures, or tables.
+> Use the analyze-literature skill to make a saved single-paper package from the attached PDF. In `reading.md`, explain its main result, supporting method, and most important limitation. Check the key numbers against this version of the paper and link them to the relevant pages, figures, or tables.
 
 For a comparison, attach the papers and specify a research question.
 
-> Use $analyze-literature to save a collection of these papers about [research question]. Compare their results, separate measurements from results derived using models, check whether they reuse data, and explain what remains uncertain.
+> Use the analyze-literature skill to save a collection of these papers about [research question]. Compare their results, separate measurements from results derived using models, check whether they reuse data, and explain what remains uncertain.
 
 You can supply a PDF, DOI, arXiv version, text, or a fixed list of papers. State any language or output directory requirements in the prompt. The skill limits claims to the available evidence and records gaps when the full text cannot be obtained.
 
@@ -82,6 +94,6 @@ To rehearse, open **Actions → CI → Run workflow**, choose the default branch
 
 ## License
 
-The MIT License covers the project's original skill instructions, code, documentation, artwork and tests, including the materials published in v0.1.0. When redistributing the skill or a substantial portion of it, include the accompanying copyright and permission notice. The v0.1.1 ZIP carries this notice inside the skill directory. For v0.1.0, keep its separate `LICENSE` attachment with the ZIP. [MIT License](LICENSE)
+The MIT License covers the project's original skill instructions, code, documentation, artwork and tests, including the materials published in v0.1.0. When redistributing the skill or a substantial portion of it, include the accompanying copyright and permission notice. Starting with v0.1.1, the ZIP carries this notice inside the skill directory. For v0.1.0, keep its separate `LICENSE` attachment with the ZIP. [MIT License](LICENSE)
 
 Papers and third-party figures retain their original terms. Separately installed dependencies have their own licenses. PyMuPDF is available under the AGPL or a commercial license. [PyMuPDF licensing](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright)

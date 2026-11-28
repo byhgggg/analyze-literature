@@ -2,13 +2,13 @@
 
 ## 从两篇到完整合集
 
-先把各篇记录、阅读稿、数值与原页证明放在工作目录，在新的输出位置创建单篇包及合集的 `collection.json`。以下 `scripts/` 指已安装技能的脚本目录。
+先把各篇记录、阅读稿、数值与原页证明放在工作目录，在新的输出位置创建单篇包及合集的 `collection.json`。以下 `<SKILL_DIR>` 指宿主加载的技能目录。
 
 ```text
-python scripts/paper_package.py author work/a/record.json result/papers/a --original papers/a.pdf --source "a.pdf" --reading work/a/reading.json --measurements work/a/numbers.json --page-proofs work/a/proofs.json
-python scripts/paper_package.py author work/b/record.json result/papers/b --original papers/b.pdf --source "b.pdf" --reading work/b/reading.json --measurements work/b/numbers.json --page-proofs work/b/proofs.json
-python scripts/collection_record.py result/collection.json --publish --reading work/collection-reading.json
-python scripts/collection_record.py result/collection.json --verify-publication --require-measurements --database result/research/measurements.sqlite
+python "<SKILL_DIR>/scripts/paper_package.py" author work/a/record.json result/papers/a --original papers/a.pdf --source "a.pdf" --reading work/a/reading.json --measurements work/a/numbers.json --page-proofs work/a/proofs.json
+python "<SKILL_DIR>/scripts/paper_package.py" author work/b/record.json result/papers/b --original papers/b.pdf --source "b.pdf" --reading work/b/reading.json --measurements work/b/numbers.json --page-proofs work/b/proofs.json
+python "<SKILL_DIR>/scripts/collection_record.py" result/collection.json --publish --reading work/collection-reading.json
+python "<SKILL_DIR>/scripts/collection_record.py" result/collection.json --verify-publication --require-measurements --database result/research/measurements.sqlite
 ```
 
 这个例子要求两篇都有数值。收录纯定性工作时省去 `--require-measurements`，无需制造数字。正式验收会将实际数据库与读本重建结果比较。出现错误时修订工作稿再构建，不要用删掉原有测量、手写目录或迁移草稿代替缺失成果。
@@ -101,7 +101,7 @@ review/
 兼容旧记录时，可继续在 `papers[].record` 中填写 `paper.json` 的相对路径，含既有的 `..` 引用。常规校验会读取每一份旧记录。生成单独的综合前，为旧记录备好同目录的 `note.md` 和被引证据锚点。下列命令对旧记录和新论文包均适用，也支持混合集合。它按输出所在目录生成链接，保留现有同名文档。
 
 ```powershell
-python -X utf8 skills/analyze-literature/scripts/collection_record.py "outputs/review/collection.json" --markdown "outputs/review/comparison.md"
+python -X utf8 "<SKILL_DIR>/scripts/collection_record.py" "outputs/review/collection.json" --markdown "outputs/review/comparison.md"
 ```
 
 正文使用作者选定的成品语言；内置导航支持英文与中文，其他语言可沿用英文导航。交付前至少打开一项关键比较的两边链接，核对读本、原文位置、可比条件和独立性依据。通过结构校验只说明引用可以追踪，证据能否支持论断仍需阅读原文。

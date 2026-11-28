@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Install the complete skill in a project or user profile for Codex, Claude Code, Gemini CLI, OpenCode, GitHub Copilot CLI, VS Code Copilot and Cursor. Script examples run from the research workspace and resolve tools from the installed skill.
+
 ## 0.1.1
 
 - The installable ZIP includes the full MIT license at `analyze-literature/LICENSE`.

@@ -4,12 +4,12 @@
 
 给每个估计和它使用的数据起简短代号。同一批输入无论在哪篇论文出现都用同一代号。共享子样本已知时，把它单列成两侧共用的代号。只给有明确出处的数据命名；输入来源未查清时用 `?`，部分查清时可写 `run1,?`。不同论文的文件名、年份、DOI 或实验名称不足以证明输入不同。
 
-若数目会影响结论且可运行 Python，从技能目录检查打算在首句计入的那一组。先按首句的研究对象和可观测量筛选，把有理由采用的估计逐一写入 `--use`，把首句实际写下的数目填入 `--expect`。命令只需要代号，口头回答也可以使用。示例中 `A` 使用早期运行，`B` 结合了早期和后续运行。
+若数目会影响结论且可运行 Python，在研究工作目录检查打算在首句计入的那一组。先按首句的研究对象和可观测量筛选，把有理由采用的估计逐一写入 `--use`，把首句实际写下的数目填入 `--expect`。命令只需要代号，口头回答也可以使用。示例中 `A` 使用早期运行，`B` 结合了早期和后续运行。
 
 ```powershell
-python scripts/check_selection.py A=run1 B=run1,run2 --use B --expect 1
-python scripts/check_selection.py A=run1 B=run1,run2 --use A B --expect 2
-python scripts/check_selection.py A=run1 "C=run3,?" --use A C
+python "<SKILL_DIR>/scripts/check_selection.py" A=run1 B=run1,run2 --use B --expect 1
+python "<SKILL_DIR>/scripts/check_selection.py" A=run1 B=run1,run2 --use A B --expect 2
+python "<SKILL_DIR>/scripts/check_selection.py" A=run1 "C=run3,?" --use A C
 ```
 
 - 第一条返回 `1 selected (B)`，说明所选估计中没有重复列入已知输入。此时可以写“按本问题口径采用一份联合估计，两次运行均对其有贡献”。

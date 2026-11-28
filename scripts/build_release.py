@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = "analyze-literature"
 # Explicit members keep private inputs, caches and newly added files out of releases.
 RUNTIME_FILES = (
+    "LICENSE",
     "agents/openai.yaml",
     "assets/icon.svg",
     "references/collection.md",
@@ -46,17 +47,16 @@ def build(output):
     target = output / f"{SKILL}-v{version}.zip"
     source = (ROOT / "skills" / SKILL).resolve(strict=True)
     license_text = (ROOT / "LICENSE").read_bytes()
+    if (source / "LICENSE").read_bytes() != license_text:
+        raise ValueError("The skill LICENSE must match the repository LICENSE")
     with staging_directory(output, ".release-") as temp:
         stage = temp / target.name
         with ZipFile(stage, "x") as archive:
-            for name in (*RUNTIME_FILES, "LICENSE"):
-                if name == "LICENSE":
-                    contents = license_text
-                else:
-                    path = source / name
-                    if path.resolve(strict=True) != path or not path.is_file():
-                        raise ValueError(f"Expected a regular skill file: {name}")
-                    contents = path.read_bytes()
+            for name in RUNTIME_FILES:
+                path = source / name
+                if path.resolve(strict=True) != path or not path.is_file():
+                    raise ValueError(f"Expected a regular skill file: {name}")
+                contents = path.read_bytes()
                 member = ZipInfo(f"{SKILL}/{name}", (1980, 1, 1, 0, 0, 0))
                 member.create_system = 3
                 member.external_attr = 0o100644 << 16

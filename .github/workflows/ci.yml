@@ -18,6 +18,7 @@ permissions:
 
 env:
   PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
 
 jobs:
   source:
@@ -137,6 +138,16 @@ jobs:
               print(f'zip_sha={digest}', file=output)
               print('license_sha=' + hashlib.sha256(Path('LICENSE').read_bytes()).hexdigest(), file=output)
           PY
+      # Historical tags can be rehearsed with this workflow; use their own checks.
+      - name: Set up Node for the Skills CLI installation check
+        if: hashFiles('tests/integration/verify_skills_cli.py') != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify multi-harness project installation
+        if: hashFiles('tests/integration/verify_skills_cli.py') != ''
+        run: python tests/integration/verify_skills_cli.py dist/*.zip
       - name: Upload release archive
         id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

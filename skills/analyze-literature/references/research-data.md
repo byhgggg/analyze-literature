@@ -44,9 +44,9 @@ with (root / manifest["resources"]["measurements"]).open(encoding="utf-8") as st
 PDF 的文件页从首页算作第 1 页。抽取稿的行号适合定位摘录，图表的页码需要回到同版 PDF 核实。先在原文件中找**包含结果或能辨认具体行列的短原文**，再看整页及表注。若结果来自另一研究，在证据笔记中写明是本文采用的输入还是列作对照，并记引用编号。表中另一行有相同数字时，要能辨明实验对象或计算条件。
 
 ```text
-python scripts/pdf_evidence.py find paper.pdf "a short phrase from the results"
-python scripts/pdf_evidence.py page paper.pdf 3
-python scripts/pdf_evidence.py check outputs/my-paper work/page-proofs.json --publication
+python "<SKILL_DIR>/scripts/pdf_evidence.py" find paper.pdf "a short phrase from the results"
+python "<SKILL_DIR>/scripts/pdf_evidence.py" page paper.pdf 3
+python "<SKILL_DIR>/scripts/pdf_evidence.py" check outputs/my-paper work/page-proofs.json --publication
 ```
 
 如果另一种 PDF 工具的空格或连字符不同，`page` 会输出本核查器的文本。可以从公式前后或对应的表行选原句，随后目视核实数值本身。把找到的物理页写入证据的 `at`，如“PDF 第 3 页，表 I，第 2 行，误差列”。每个单篇各建一份核查清单。例如，`[{"measurement":"M1","evidence":"E2","page":3,"quote":"a short phrase from the results"}]` 中的英文示意文字要换成原页短引，优先含对应读数及限定词。相同裸数字可能出现在摘要、正文、参考文献等多页，需要用上下文消歧。单独登记正文中声明了物理页的其他证据，使用 `evidence`、`page`、`quote` 即可。给测量核对过摘要后，仍要核对同一结果引用的表格、方法和结论页。多个数值共用一个证据编号时，逐条填写各自的 M 编号和对应短引。原文短句的命中只证明位置；仍须核清主语、数值、单位和误差的具体含义。括号误差的来源往往只在表注中出现；如果几个计算结果共用标定量，请写清共享的输入，并说明作者是否给出协方差。
@@ -55,7 +55,7 @@ python scripts/pdf_evidence.py check outputs/my-paper work/page-proofs.json --pu
 
 ## 从交付库核对对象与条件
 
-`python scripts/review_measurements.py 合集/research/measurements.sqlite` 以只读方式列出共用证据的数值和由拟合、公式等提取或派生的数值。每行 JSON 带读本、测量编号、对象、误差和出处。同一读本与同一证据的 `same_evidence_count` 是引用这处证据的数值总数。加 `--all` 可看其他直接测量。每个读本至少选一项支撑结论的结果；同一句给出多个分组或方法时把相邻两项一起核。
+`python "<SKILL_DIR>/scripts/review_measurements.py" 合集/research/measurements.sqlite` 以只读方式列出共用证据的数值和由拟合、公式等提取或派生的数值。每行 JSON 带读本、测量编号、对象、误差和出处。同一读本与同一证据的 `same_evidence_count` 是引用这处证据的数值总数。加 `--all` 可看其他直接测量。每个读本至少选一项支撑结论的结果；同一句给出多个分组或方法时把相邻两项一起核。
 
 先遮住转录稿，顺着 PDF 上同一行的表头、图例或正文的“分别”还原“条件 → 观测量 → 数值和误差”。例如原文分别为短、长曝光给出 A、B 时，核对 A 对短曝光和 B 对长曝光的两条记录，再看单读与合集有没有在一句话中把短曝光套给两个数。若结果是函数、拟合或差分，代入这一行的具体参数，标明哪几项输入来自本文、哪几项来自外部。分清逐个样本使用的校正与合并样本后得到的估计。关键条件在证据笔记中可查，能区分 SQL 行的条件也应写进 `subject` 或 `observable`。若一行改动，核对它在两个读者入口的表述后重新出包。
 
@@ -64,7 +64,7 @@ python scripts/pdf_evidence.py check outputs/my-paper work/page-proofs.json --pu
 研究需要批量筛选时，用下列命令从指定包重建一个新数据库。不使用 SQLite 的项目只需保留整理包。数据库记录每篇的清单路径和 SHA-256；同一读本重复传入可去重，内容冲突的同键同版本会报错。
 
 ```powershell
-python skills/analyze-literature/scripts/measurement_db.py "outputs/research/new.sqlite" "outputs/oxygen-24/package.json" "outputs/neutron-skins/collection.json"
+python "<SKILL_DIR>/scripts/measurement_db.py" "outputs/research/new.sqlite" "outputs/oxygen-24/package.json" "outputs/neutron-skins/collection.json"
 ```
 
 `papers` 保存题录和阅读范围，`measurements` 保存数值，`uncertainties` 保存每个误差分量，`measurement_evidence` 将数值连到 `evidence` 中的原段。一条结果可以有多个误差、多个证据。统计结果数应从 `measurements` 计数；按证据或分量展开后，一条观测可能占多行。数据是否独立仍须参阅合集中的 `independence` 与 `provenance`。
