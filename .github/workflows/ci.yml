@@ -2,8 +2,16 @@ name: CI
 
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      rehearse_tag:
+        description: 'Rebuild an existing tag and verify its public assets (read-only)'
+        required: true
+        default: 'v0.1.1'
+        type: string
 
 permissions:
   contents: read
@@ -12,7 +20,36 @@ env:
   PYTHONUTF8: '1'
 
 jobs:
+  source:
+    name: Resolve source commit
+    if: ${{ !github.event.deleted && (github.ref_type != 'tag' || github.event_name != 'push' || github.event.created) }}
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - name: Resolve the tag once for every test and build
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.rehearse_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: |
+          sha="$GITHUB_SHA"
+          if [[ -n "$TAG" ]]; then
+            [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Expected vMAJOR.MINOR.PATCH"; exit 1; }
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)
+            if [[ "$GITHUB_EVENT_NAME" == push && "$sha" != "$GITHUB_SHA" ]]; then
+              # An annotated tag can identify its tag object instead of the peeled commit.
+              object=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)
+              [[ "$object" == "$GITHUB_SHA" ]] || { echo "Tag moved after push"; exit 1; }
+            fi
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: source
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -23,6 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.source.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -34,22 +72,36 @@ jobs:
 
   release-archive:
     name: Build and verify release archive
-    needs: test
+    needs: [source, test]
     runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      zip_sha: ${{ steps.verify.outputs.zip_sha }}
+      license_sha: ${{ steps.verify.outputs.license_sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.source.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Build release
-        run: python scripts/build_release.py --output-dir dist
+        shell: bash
+        env:
+          TAG: ${{ needs.source.outputs.tag }}
+        run: |
+          if [[ -n "$TAG" ]]; then
+            printf '%s\n' "${TAG#v}" > VERSION
+          fi
+          python scripts/build_release.py --output-dir dist
       - name: Verify archive and exact checksum manifest
+        id: verify
         shell: bash
         run: |
           python - <<'PY'
           import hashlib
+          import os
           import re
           from pathlib import Path
           from zipfile import ZipFile
@@ -63,7 +115,8 @@ jobs:
           assert sorted(p.name for p in Path('dist').iterdir()) == [
               'LICENSE', 'SHA256SUMS', archive.name
           ]
-          assert Path('dist/LICENSE').read_bytes() == Path('LICENSE').read_bytes()
+          license_text = Path('LICENSE').read_bytes()
+          assert license_text.strip() and Path('dist/LICENSE').read_bytes() == license_text
           digest = hashlib.sha256(archive.read_bytes()).hexdigest()
           assert manifest.read_bytes() == f'{digest}  {archive.name}\n'.encode('ascii')
           skill = Path('skills/analyze-literature')
@@ -80,8 +133,12 @@ jobs:
               for name, source in expected.items():
                   assert bundle.read(name) == source.read_bytes(), name
           print(f'Verified {archive.name}: {digest}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'zip_sha={digest}', file=output)
+              print('license_sha=' + hashlib.sha256(Path('LICENSE').read_bytes()).hexdigest(), file=output)
           PY
       - name: Upload release archive
+        id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-archive
@@ -90,3 +147,35 @@ jobs:
             dist/SHA256SUMS
             dist/LICENSE
           if-no-files-found: error
+
+  rehearse:
+    name: Rehearse against existing release
+    if: github.event_name == 'workflow_dispatch'
+    needs: [source, release-archive]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deliver.yml
+    with:
+      tag: ${{ needs.source.outputs.tag }}
+      sha: ${{ needs.source.outputs.sha }}
+      artifact: ${{ needs.release-archive.outputs.artifact }}
+      zip_sha: ${{ needs.release-archive.outputs.zip_sha }}
+      license_sha: ${{ needs.release-archive.outputs.license_sha }}
+
+  publish:
+    name: Publish verified tag
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    needs: [source, release-archive]
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-${{ github.ref }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/deliver.yml
+    with:
+      publish: true
+      tag: ${{ needs.source.outputs.tag }}
+      sha: ${{ needs.source.outputs.sha }}
+      artifact: ${{ needs.release-archive.outputs.artifact }}
+      zip_sha: ${{ needs.release-archive.outputs.zip_sha }}
+      license_sha: ${{ needs.release-archive.outputs.license_sha }}

@@ -6,7 +6,7 @@ The skill instructions are in Chinese. Chat replies follow your language. Saved 
 
 ## Install
 
-Download the [v0.1.1 ZIP](https://github.com/byhgggg/analyze-literature/releases/download/v0.1.1/analyze-literature-v0.1.1.zip) and extract it into your skill root. The ZIP includes the full MIT license. To verify the download first, place the companion `SHA256SUMS` in the same folder and use the commands below. These commands install for your Codex user account. For a project installation, use the project's `.agents/skills/` directory. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+Download the installable ZIP from the [latest release](https://github.com/byhgggg/analyze-literature/releases/latest) and extract it into your skill root. The ZIP includes the full MIT license. To verify the download first, place the companion `SHA256SUMS` in the same folder. The examples below use v0.1.1; substitute the filename for your release. For a project installation, use the project's `.agents/skills/` directory. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
 
 On Linux, run these commands in the folder containing the ZIP and checksum. On macOS, substitute `shasum -a 256` for `sha256sum`.
 
@@ -66,6 +66,19 @@ python scripts/build_release.py
 ```
 
 The build command writes the installable ZIP, `SHA256SUMS` and `LICENSE` to `dist/` by default. Use `python scripts/build_release.py --output-dir DIR` to choose another destination. [Changelog](CHANGELOG.md)
+
+## Publish a release
+
+Tag the commit you want to ship and push that tag. Use the next available stable version in the form `vMAJOR.MINOR.PATCH`. For example, to publish version 0.1.2:
+
+```bash
+git tag v0.1.2
+git push origin v0.1.2
+```
+
+The tag supplies the release version. `VERSION` supplies the default for local and branch builds. Actions runs the Windows and Ubuntu tests, checks every ZIP member against the tagged sources (including the complete MIT notice), and verifies the checksum. It publishes the verified ZIP, `SHA256SUMS` and `LICENSE`, then downloads all three and compares their bytes. If that tag already has a published release, Actions compares the existing files. A mismatch or an existing draft stops the job for review.
+
+To rehearse, open **Actions → CI → Run workflow**, choose the default branch, and enter an existing release tag such as `v0.1.1`. This read-only run tests and builds the tagged source and compares the result with its public downloads.
 
 ## License
 
